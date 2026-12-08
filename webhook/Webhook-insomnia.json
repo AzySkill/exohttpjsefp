@@ -1,0 +1,69 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-08T13:55:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10",
+  "resources": [
+    {
+      "_id": "wrk_webhook",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Webhook",
+      "description": "",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_webhook",
+      "_type": "environment",
+      "parentId": "wrk_webhook",
+      "name": "Base Environment",
+      "data": {
+        "webhookUrl": "https://webhook.site/0def008e-5e82-41f6-a39c-333b8a0d7ea7"
+      },
+      "isPrivate": false
+    },
+    {
+      "_id": "req_wh_get",
+      "_type": "request",
+      "parentId": "wrk_webhook",
+      "name": "1 - GET webhook",
+      "method": "GET",
+      "url": "{{ _.webhookUrl }}",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "metaSortKey": -300
+    },
+    {
+      "_id": "req_wh_get_param",
+      "_type": "request",
+      "parentId": "wrk_webhook",
+      "name": "2 - GET webhook ?name=yoda",
+      "method": "GET",
+      "url": "{{ _.webhookUrl }}",
+      "body": {},
+      "parameters": [
+        { "name": "name", "value": "yoda" }
+      ],
+      "headers": [],
+      "metaSortKey": -200
+    },
+    {
+      "_id": "req_wh_post",
+      "_type": "request",
+      "parentId": "wrk_webhook",
+      "name": "3 - POST webhook (JSON)",
+      "method": "POST",
+      "url": "{{ _.webhookUrl }}",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{ \"name\": \"yoda\" }"
+      },
+      "parameters": [],
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "metaSortKey": -100
+    }
+  ]
+}
