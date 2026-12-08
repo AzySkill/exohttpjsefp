@@ -1,0 +1,225 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-08T11:15:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10",
+  "resources": [
+    {
+      "_id": "wrk_books",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Books API",
+      "description": "",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_books",
+      "name": "Base Environment",
+      "data": {
+        "baseUrl": "http://localhost:3000"
+      },
+      "isPrivate": false
+    },
+    {
+      "_id": "fld_1",
+      "_type": "request_group",
+      "parentId": "wrk_books",
+      "name": "1 - Lire",
+      "metaSortKey": -600
+    },
+    {
+      "_id": "req_get_all",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "GET tous les livres",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -100
+    },
+    {
+      "_id": "fld_2",
+      "_type": "request_group",
+      "parentId": "wrk_books",
+      "name": "2 - Créer",
+      "metaSortKey": -500
+    },
+    {
+      "_id": "req_post",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "POST créer un livre",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/books",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"L'Étranger\",\n  \"author\": \"Albert Camus\",\n  \"year\": 1942\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_get_created",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "GET livre créé (adapter l'id du Location)",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books/4",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_post_noauthor",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "POST sans author",
+      "method": "POST",
+      "url": "{{ _.baseUrl }}/books",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Livre sans auteur\",\n  \"year\": 2020\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "metaSortKey": -80
+    },
+    {
+      "_id": "fld_3",
+      "_type": "request_group",
+      "parentId": "wrk_books",
+      "name": "3 - Remplacer ou modifier",
+      "metaSortKey": -400
+    },
+    {
+      "_id": "req_put",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "PUT /books/1 (title + author)",
+      "method": "PUT",
+      "url": "{{ _.baseUrl }}/books/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Nouveau titre\",\n  \"author\": \"Nouvel auteur\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_get_1",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "GET /books/1",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books/1",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_patch",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "PATCH /books/2 (year)",
+      "method": "PATCH",
+      "url": "{{ _.baseUrl }}/books/2",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"year\": 2000\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "metaSortKey": -80
+    },
+    {
+      "_id": "req_get_2",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "GET /books/2",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books/2",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -70
+    },
+    {
+      "_id": "fld_4",
+      "_type": "request_group",
+      "parentId": "wrk_books",
+      "name": "4 - Supprimer",
+      "metaSortKey": -300
+    },
+    {
+      "_id": "req_delete",
+      "_type": "request",
+      "parentId": "fld_4",
+      "name": "DELETE livre créé (adapter l'id)",
+      "method": "DELETE",
+      "url": "{{ _.baseUrl }}/books/4",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -100
+    },
+    {
+      "_id": "fld_5",
+      "_type": "request_group",
+      "parentId": "wrk_books",
+      "name": "5 - Filtrer",
+      "metaSortKey": -200
+    },
+    {
+      "_id": "req_f_author",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "GET ?author=camus",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books?author=camus",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -100
+    },
+    {
+      "_id": "req_f_from",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "GET ?from=1900",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books?from=1900",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -90
+    },
+    {
+      "_id": "req_f_abc",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "GET ?from=abc",
+      "method": "GET",
+      "url": "{{ _.baseUrl }}/books?from=abc",
+      "body": {},
+      "headers": [],
+      "metaSortKey": -80
+    }
+  ]
+}
