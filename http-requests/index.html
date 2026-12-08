@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>API de livres : client</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    form, .actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    input { padding: .4rem; }
+    button { padding: .4rem .8rem; cursor: pointer; }
+    #message { padding: .6rem; border-radius: 4px; margin-bottom: 1rem; display: none; }
+    #message.success { display: block; background: #e6f4ea; color: #1e6b34; }
+    #message.error { display: block; background: #fdecea; color: #a12622; }
+    li { margin: .3rem 0; }
+    li button { margin-left: .5rem; font-size: .8rem; }
+    #detail { border: 1px solid #ccc; border-radius: 4px; padding: .8rem; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Livres</h1>
+
+  <div id="message"></div>
+
+  <h2>Ajouter un livre (POST)</h2>
+  <form id="create">
+    <input name="title" placeholder="Titre" required>
+    <input name="author" placeholder="Auteur" required>
+    <input name="year" type="number" placeholder="Année">
+    <button>Créer</button>
+  </form>
+
+  <h2>Liste (GET /books)</h2>
+  <div class="actions"><button id="reload">Recharger</button></div>
+  <ul id="list"></ul>
+
+  <h2>Détail (GET /books/:id)</h2>
+  <div class="actions">
+    <input id="bookId" type="number" placeholder="id" min="1">
+    <button id="show">Afficher</button>
+  </div>
+  <div id="detail"></div>
+
+  <script>
+    const API = "http://localhost:3000";
+    const $ = (sel) => document.querySelector(sel);
+
+    function showMessage(text, type) {
+      const el = $("#message");
+      el.textContent = text;
+      el.className = type;
+    }
+
+    // Une seule fonction pour toutes les requêtes : gère erreurs réseau (ex. CORS) et erreurs HTTP
+    async function request(path, options = {}) {
+      let res;
+      try {
+        res = await fetch(API + path, options);
+      } catch (err) {
+        // fetch ne rejette que si la requête n'aboutit pas : serveur éteint, CORS bloqué, etc.
+        throw new Error(`Requête impossible (${err.message}). Serveur éteint ou bloqué par CORS ? Voir la console.`);
+      }
+      const data = res.status === 204 ? null : await res.json();
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText} : ${data?.error ?? ""}`);
+      return { res, data };
+    }
+
+    async function loadBooks() {
+      try {
+        const { data: books } = await request("/books");
+        $("#list").innerHTML = "";
+        for (const book of books) {
+          const li = document.createElement("li");
+          li.textContent = `#${book.id} ${book.title}, ${book.author} (${book.year ?? "?"})`;
+          const btn = document.createElement("button");
+          btn.textContent = "Voir";
+          btn.onclick = () => showBook(book.id);
+          li.append(btn);
+          $("#list").append(li);
+        }
+      } catch (err) {
+        showMessage(err.message, "error");
+      }
+    }
+
+    async function showBook(id) {
+      const detail = $("#detail");
+      try {
+        const { data: book } = await request(`/books/${id}`);
+        detail.innerHTML = "";
+        for (const [key, value] of Object.entries(book)) {
+          const p = document.createElement("p");
+          p.textContent = `${key} : ${value}`;
+          detail.append(p);
+        }
+        detail.style.display = "block";
+      } catch (err) {
+        detail.style.display = "none";
+        showMessage(err.message, "error");
+      }
+    }
+
+    $("#create").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const body = { title: form.get("title"), author: form.get("author") };
+      if (form.get("year")) body.year = Number(form.get("year"));
+      try {
+        const { res, data } = await request("/books", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        // Location n'est lisible que si le serveur l'expose (Access-Control-Expose-Headers)
+        showMessage(`${res.status} Livre créé : « ${data.title} », Location = ${res.headers.get("Location")}`, "success");
+        e.target.reset();
+        loadBooks();
+      } catch (err) {
+        showMessage(err.message, "error");
+      }
+    });
+
+    $("#reload").onclick = loadBooks;
+    $("#show").onclick = () => showBook($("#bookId").value);
+
+    loadBooks();
+  </script>
+</body>
+</html>

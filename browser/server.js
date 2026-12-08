@@ -21,10 +21,31 @@ function readBody(req) {
   });
 }
 
+// Pour l'exercice got : lancer avec FORCE_500=1 pour que GET /books/:id renvoie une erreur 500
+const FORCE_500 = process.env.FORCE_500 === "1";
+
 http.createServer(async (req, res) => {
+  console.log(new Date().toISOString().slice(11, 23), req.method, req.url);
+
+  // CORS : autorise la page servie par Live Server (http://127.0.0.1:5500) à lire nos réponses
+  res.setHeader("Access-Control-Allow-Origin", "http://127.0.0.1:5500");
+  res.setHeader("Access-Control-Expose-Headers", "Location");
+
+  // Requête « preflight » envoyée par le navigateur avant un POST JSON, PUT, PATCH, DELETE
+  if (req.method === "OPTIONS") {
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
   const url = new URL(req.url, "http://localhost:3000");
   const match = url.pathname.match(/^\/books\/(\d+)$/);
   const id = match && Number(match[1]);
+
+  if (FORCE_500 && match && req.method === "GET") {
+    return send(res, 500, { error: "Erreur interne simulée" });
+  }
 
   // GET /books (+ filtres ?author= et ?from=)
   if (url.pathname === "/books" && req.method === "GET") {
